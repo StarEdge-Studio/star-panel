@@ -1,0 +1,18 @@
+[Unit]
+Description=Star Panel Server Management Console
+Documentation=https://github.com/staredge-studio/star-panel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/star-panel
+Environment=STAR_PANEL_HOST=0.0.0.0
+Environment=STAR_PANEL_PORT=8090
+Environment=STAR_PANEL_DATA_DIR=/opt/star-panel/data
+ExecStart=/opt/star-panel/star-panel
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

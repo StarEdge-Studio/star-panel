@@ -1,0 +1,22 @@
+# Binaries & build artifacts
+/star-panel
+/star-panel.exe
+/dist/
+/bin/
+*.exe
+*.out
+*.test
+
+# Runtime data directory (program-local portable state)
+data/
+.env
+
+# Frontend
+frontend/node_modules/
+internal/web/dist/
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

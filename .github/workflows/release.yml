@@ -1,0 +1,181 @@
+name: Release Star Panel
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-frontend:
+    name: Build Web UI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies & build
+        working-directory: frontend
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm run build
+
+      - name: Upload compiled frontend assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: internal/web/dist
+          retention-days: 1
+
+  build-go:
+    name: Build (${{ matrix.goos }}/${{ matrix.arch_label }})
+    needs: build-frontend
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+            goarm: ''
+            arch_label: amd64
+            ext: ''
+            archive: tar.gz
+          - goos: linux
+            goarch: arm64
+            goarm: ''
+            arch_label: arm64
+            ext: ''
+            archive: tar.gz
+          - goos: linux
+            goarch: arm
+            goarm: '7'
+            arch_label: armv7
+            ext: ''
+            archive: tar.gz
+          - goos: darwin
+            goarch: amd64
+            goarm: ''
+            arch_label: amd64
+            ext: ''
+            archive: tar.gz
+          - goos: darwin
+            goarch: arm64
+            goarm: ''
+            arch_label: arm64
+            ext: ''
+            archive: tar.gz
+          - goos: windows
+            goarch: amd64
+            goarm: ''
+            arch_label: amd64
+            ext: '.exe'
+            archive: zip
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download compiled frontend assets
+        uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: internal/web/dist
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '^1.24'
+          cache: true
+
+      - name: Build & Package
+        shell: bash
+        env:
+          CGO_ENABLED: '0'
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          GOARM: ${{ matrix.goarm }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          if [ -n "${{ github.event.inputs.tag }}" ]; then
+            TAG="${{ github.event.inputs.tag }}"
+          fi
+          COMMIT="$(git rev-parse --short HEAD)"
+          BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+          BIN_NAME="star-panel${{ matrix.ext }}"
+          PKG_BASE="star-panel-${TAG}-${{ matrix.goos }}-${{ matrix.arch_label }}"
+
+          mkdir -p "release-stage/${PKG_BASE}" release-out
+          go build \
+            -trimpath \
+            -ldflags="-s -w -X main.version=${TAG} -X main.commit=${COMMIT} -X main.buildDate=${BUILD_DATE}" \
+            -o "release-stage/${PKG_BASE}/${BIN_NAME}" \
+            ./cmd/star-panel
+
+          cp README.md "release-stage/${PKG_BASE}/"
+          if [ "${{ matrix.goos }}" != "windows" ]; then
+            cp install.sh "release-stage/${PKG_BASE}/"
+            chmod +x "release-stage/${PKG_BASE}/${BIN_NAME}" "release-stage/${PKG_BASE}/install.sh"
+          fi
+
+          if [ "${{ matrix.archive }}" = "tar.gz" ]; then
+            tar -C "release-stage/${PKG_BASE}" -czf "release-out/${PKG_BASE}.tar.gz" .
+          else
+            (cd "release-stage/${PKG_BASE}" && zip -r "../../release-out/${PKG_BASE}.zip" .)
+          fi
+
+      - name: Upload release archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.goos }}-${{ matrix.arch_label }}
+          path: release-out/*
+          retention-days: 1
+
+  release:
+    name: Publish GitHub Release
+    needs: build-go
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download all release archives
+        uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+
+      - name: Generate SHA256 checksums
+        working-directory: dist
+        run: |
+          sha256sum star-panel-* > checksums.txt
+          cat checksums.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: Star Panel ${{ github.event.inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/star-panel-*
+            dist/checksums.txt
+            install.sh

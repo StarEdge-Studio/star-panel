@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="sp-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="50%" stop-color="#1A73E8"/>
+      <stop offset="100%" stop-color="#0A3A8A"/>
+    </linearGradient>
+    <radialGradient id="sp-sheen" cx="16" cy="12" r="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.48"/>
+      <stop offset="48%" stop-color="#38BDF8" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0B3D91" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sp-rim" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.38"/>
+      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="sp-frame" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="sp-star-tr" x1="32" y1="10" x2="54" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="100%" stop-color="#BAE6FD"/>
+    </linearGradient>
+    <linearGradient id="sp-star-bl" x1="10" y1="32" x2="32" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DBEAFE"/>
+      <stop offset="100%" stop-color="#93C5FD"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Squircle Control Emblem -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#sp-bg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#sp-sheen)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="url(#sp-rim)" stroke-width="1.5"/>
+
+  <!-- Subtle Modular Control Panel Frame -->
+  <rect x="12.5" y="12.5" width="39" height="39" rx="10" fill="#FFFFFF" fill-opacity="0.08" stroke="url(#sp-frame)" stroke-width="1.4"/>
+
+  <!-- Faceted 4-Point Polaris Star -->
+  <path d="M32 10C34.2 21.8 42.2 29.8 54 32C42.2 34.2 34.2 42.2 32 54C29.8 42.2 21.8 34.2 10 32C21.8 29.8 29.8 21.8 32 10Z" fill="#FFFFFF"/>
+  <!-- Top-Right Cool Ice Facet -->
+  <path d="M32 32V10C34.2 21.8 42.2 29.8 54 32H32Z" fill="url(#sp-star-tr)"/>
+  <!-- Bottom-Left Shaded Sky Facet -->
+  <path d="M32 32H10C21.8 34.2 29.8 42.2 32 54V32Z" fill="url(#sp-star-bl)"/>
+  <!-- Bottom-Right Soft White Facet -->
+  <path d="M32 32H54C42.2 34.2 34.2 42.2 32 54V32Z" fill="#F0F9FF"/>
+  <!-- Top-Left Pure Lit Facet -->
+  <path d="M32 32V10C29.8 21.8 21.8 29.8 10 32H32Z" fill="#FFFFFF"/>
+
+  <!-- Crisp Flat-Luminous Emerald Status Beacon -->
+  <circle cx="46.5" cy="17.5" r="5" fill="#34D399" fill-opacity="0.24"/>
+  <circle cx="46.5" cy="17.5" r="2.8" fill="#34D399"/>
+</svg>
