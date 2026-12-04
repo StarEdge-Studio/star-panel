@@ -6,7 +6,8 @@ on:
   pull_request:
 
 jobs:
-  test-and-build:
+  test:
+    name: Test & Build Frontend
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -36,8 +37,76 @@ jobs:
           go vet ./...
           go test -v ./...
 
-      - name: Verify cross-compilation (linux/amd64, linux/arm64, windows/amd64)
+      - name: Upload compiled frontend assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-web-dist
+          path: internal/web/dist
+          retention-days: 1
+
+  build-linux:
+    name: Build (linux/${{ matrix.arch_label }})
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goarch: amd64
+            goarm: ''
+            arch_label: amd64
+          - goarch: arm64
+            goarm: ''
+            arch_label: arm64
+          - goarch: arm
+            goarm: '7'
+            arch_label: armv7
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download compiled frontend assets
+        uses: actions/download-artifact@v4
+        with:
+          name: ci-web-dist
+          path: internal/web/dist
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '^1.24'
+          cache: true
+
+      - name: Build & Package Linux Binary
+        shell: bash
+        env:
+          CGO_ENABLED: '0'
+          GOOS: linux
+          GOARCH: ${{ matrix.goarch }}
+          GOARM: ${{ matrix.goarm }}
         run: |
-          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o /dev/null ./cmd/star-panel
-          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o /dev/null ./cmd/star-panel
-          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -o /dev/null ./cmd/star-panel
+          set -euo pipefail
+          SHORT_SHA="$(git rev-parse --short HEAD)"
+          VERSION="dev-${SHORT_SHA}"
+          BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+          PKG_BASE="star-panel-${VERSION}-linux-${{ matrix.arch_label }}"
+
+          mkdir -p "build-stage/${PKG_BASE}" build-out
+          go build \
+            -trimpath \
+            -ldflags="-s -w -X main.version=${VERSION} -X main.commit=${SHORT_SHA} -X main.buildDate=${BUILD_DATE}" \
+            -o "build-stage/${PKG_BASE}/star-panel" \
+            ./cmd/star-panel
+
+          cp README.md install.sh "build-stage/${PKG_BASE}/"
+          chmod +x "build-stage/${PKG_BASE}/star-panel" "build-stage/${PKG_BASE}/install.sh"
+          tar -C "build-stage/${PKG_BASE}" -czf "build-out/${PKG_BASE}.tar.gz" .
+          (cd build-out && sha256sum "${PKG_BASE}.tar.gz" > "${PKG_BASE}.tar.gz.sha256")
+
+      - name: Upload Linux Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: star-panel-linux-${{ matrix.arch_label }}
+          path: build-out/*
+          retention-days: 14

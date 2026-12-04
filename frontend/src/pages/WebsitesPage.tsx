@@ -668,19 +668,19 @@ export function WebsitesPage() {
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             {sites.length > 3 && (
-              <div className="relative">
+              <div className="relative flex-1 sm:flex-none">
                 <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'var(--md-on-surface-muted)' }} />
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={t('caddy.searchPlaceholder')}
-                  className="md-input py-1 pl-8 pr-3 text-xs w-52"
+                  className="md-input py-1 pl-8 pr-3 text-xs w-full sm:w-52"
                 />
               </div>
             )}
-            <button onClick={loadAll} className="md-btn-icon p-1.5" title={t('common.refresh')}>
+            <button onClick={loadAll} className="md-btn-icon p-1.5 shrink-0" title={t('common.refresh')}>
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
           </div>

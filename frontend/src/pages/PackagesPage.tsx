@@ -136,7 +136,7 @@ export function PackagesPage() {
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex p-1 rounded-full" style={{ backgroundColor: 'var(--md-surface-container)' }}>
+            <div className="flex p-1 rounded-full overflow-x-auto max-w-full" style={{ backgroundColor: 'var(--md-surface-container)' }}>
               {(
                 [
                   ['updates', t('pkg.tabUpdates', { count: updates.length })],
@@ -147,7 +147,7 @@ export function PackagesPage() {
                 <button
                   key={id}
                   onClick={() => setTab(id)}
-                  className="px-3.5 py-1.5 rounded-full text-xs font-medium border-0 cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-full text-xs font-medium border-0 cursor-pointer whitespace-nowrap"
                   style={{
                     backgroundColor: tab === id ? 'var(--md-surface)' : 'transparent',
                     color: tab === id ? 'var(--md-on-surface)' : 'var(--md-on-surface-variant)',
@@ -164,9 +164,9 @@ export function PackagesPage() {
                   e.preventDefault()
                   load(installedFilter)
                 }}
-                className="flex items-center gap-2"
+                className="flex items-center gap-2 w-full sm:w-auto"
               >
-                <input value={installedFilter} onChange={(e) => setInstalledFilter(e.target.value)} placeholder={t('pkg.filterInstalled')} className="md-input py-1.5 text-xs w-56" />
+                <input value={installedFilter} onChange={(e) => setInstalledFilter(e.target.value)} placeholder={t('pkg.filterInstalled')} className="md-input py-1.5 text-xs flex-1 sm:flex-none sm:w-56" />
                 <button type="submit" className="md-btn md-btn-tonal md-btn-sm">{t('common.filter')}</button>
               </form>
             )}
@@ -180,62 +180,66 @@ export function PackagesPage() {
                   <div className="font-semibold">{t('pkg.upToDate')}</div>
                 </div>
               ) : (
-                <table className="w-full text-left border-collapse text-sm">
-                  <thead>
-                    <tr className="text-xs" style={{ backgroundColor: 'var(--md-surface-container-low)', borderBottom: '1px solid var(--md-outline-variant)', color: 'var(--md-on-surface-muted)' }}>
-                      <th className="py-3 px-4 font-medium">{t('pkg.colPackage')}</th>
-                      <th className="py-3 px-3 font-medium">{t('pkg.colCurrent')}</th>
-                      <th className="py-3 px-3 font-medium">{t('pkg.colAvailable')}</th>
-                      <th className="py-3 px-3 font-medium">{t('pkg.colRepo')}</th>
-                      <th className="py-3 px-4 text-right font-medium">{t('common.actions')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {updates.map((u: any) => (
-                      <tr key={u.name} style={{ borderBottom: '1px solid var(--md-outline-variant)' }}>
-                        <td className="py-2.5 px-4 font-mono text-xs font-semibold">{u.name}</td>
-                        <td className="py-2.5 px-3 font-mono text-xs" style={{ color: 'var(--md-on-surface-muted)' }}>{u.current_version}</td>
-                        <td className="py-2.5 px-3 font-mono text-xs" style={{ color: 'var(--md-success)' }}>{u.new_version}</td>
-                        <td className="py-2.5 px-3"><StatusBadge tone="neutral">{u.repo}</StatusBadge></td>
-                        <td className="py-2.5 px-4 text-right">
-                          <button onClick={() => runAction('upgrade', [u.name])} disabled={running} className="md-btn md-btn-tonal md-btn-sm py-1 text-xs">
-                            {t('pkg.upgrade')}
-                          </button>
-                        </td>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-sm">
+                    <thead>
+                      <tr className="text-xs" style={{ backgroundColor: 'var(--md-surface-container-low)', borderBottom: '1px solid var(--md-outline-variant)', color: 'var(--md-on-surface-muted)' }}>
+                        <th className="py-3 px-4 font-medium">{t('pkg.colPackage')}</th>
+                        <th className="py-3 px-3 font-medium">{t('pkg.colCurrent')}</th>
+                        <th className="py-3 px-3 font-medium">{t('pkg.colAvailable')}</th>
+                        <th className="py-3 px-3 font-medium">{t('pkg.colRepo')}</th>
+                        <th className="py-3 px-4 text-right font-medium">{t('common.actions')}</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {updates.map((u: any) => (
+                        <tr key={u.name} style={{ borderBottom: '1px solid var(--md-outline-variant)' }}>
+                          <td className="py-2.5 px-4 font-mono text-xs font-semibold">{u.name}</td>
+                          <td className="py-2.5 px-3 font-mono text-xs" style={{ color: 'var(--md-on-surface-muted)' }}>{u.current_version}</td>
+                          <td className="py-2.5 px-3 font-mono text-xs" style={{ color: 'var(--md-success)' }}>{u.new_version}</td>
+                          <td className="py-2.5 px-3"><StatusBadge tone="neutral">{u.repo}</StatusBadge></td>
+                          <td className="py-2.5 px-4 text-right">
+                            <button onClick={() => runAction('upgrade', [u.name])} disabled={running} className="md-btn md-btn-tonal md-btn-sm py-1 text-xs">
+                              {t('pkg.upgrade')}
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </div>
           )}
 
           {tab === 'installed' && (
             <div className="md-card overflow-hidden">
-              <table className="w-full text-left border-collapse text-sm">
-                <thead>
-                  <tr className="text-xs" style={{ backgroundColor: 'var(--md-surface-container-low)', borderBottom: '1px solid var(--md-outline-variant)', color: 'var(--md-on-surface-muted)' }}>
-                    <th className="py-3 px-4 font-medium">{t('pkg.colPackage')}</th>
-                    <th className="py-3 px-3 font-medium">{t('pkg.colVersion')}</th>
-                    <th className="py-3 px-3 font-medium hidden md:table-cell">{t('common.description')}</th>
-                    <th className="py-3 px-4 text-right font-medium">{t('common.actions')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {installed.map((p: any) => (
-                    <tr key={p.name} style={{ borderBottom: '1px solid var(--md-outline-variant)' }}>
-                      <td className="py-2.5 px-4 font-mono text-xs font-semibold">{p.name}</td>
-                      <td className="py-2.5 px-3 font-mono text-xs" style={{ color: 'var(--md-on-surface-muted)' }}>{p.version}</td>
-                      <td className="py-2.5 px-3 text-xs hidden md:table-cell truncate max-w-md" style={{ color: 'var(--md-on-surface-variant)' }}>{p.description || '—'}</td>
-                      <td className="py-2.5 px-4 text-right">
-                        <button onClick={() => runAction('remove', [p.name])} disabled={running} className="md-btn-icon p-1.5" style={{ color: 'var(--md-error)' }} title={t('common.delete')}>
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr className="text-xs" style={{ backgroundColor: 'var(--md-surface-container-low)', borderBottom: '1px solid var(--md-outline-variant)', color: 'var(--md-on-surface-muted)' }}>
+                      <th className="py-3 px-4 font-medium">{t('pkg.colPackage')}</th>
+                      <th className="py-3 px-3 font-medium">{t('pkg.colVersion')}</th>
+                      <th className="py-3 px-3 font-medium hidden md:table-cell">{t('common.description')}</th>
+                      <th className="py-3 px-4 text-right font-medium">{t('common.actions')}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {installed.map((p: any) => (
+                      <tr key={p.name} style={{ borderBottom: '1px solid var(--md-outline-variant)' }}>
+                        <td className="py-2.5 px-4 font-mono text-xs font-semibold">{p.name}</td>
+                        <td className="py-2.5 px-3 font-mono text-xs" style={{ color: 'var(--md-on-surface-muted)' }}>{p.version}</td>
+                        <td className="py-2.5 px-3 text-xs hidden md:table-cell truncate max-w-md" style={{ color: 'var(--md-on-surface-variant)' }}>{p.description || '—'}</td>
+                        <td className="py-2.5 px-4 text-right">
+                          <button onClick={() => runAction('remove', [p.name])} disabled={running} className="md-btn-icon p-1.5" style={{ color: 'var(--md-error)' }} title={t('common.delete')}>
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
 
@@ -251,31 +255,33 @@ export function PackagesPage() {
 
               {repoResults.length > 0 && (
                 <div className="md-card overflow-hidden">
-                  <table className="w-full text-left border-collapse text-sm">
-                    <thead>
-                      <tr className="text-xs" style={{ backgroundColor: 'var(--md-surface-container-low)', borderBottom: '1px solid var(--md-outline-variant)', color: 'var(--md-on-surface-muted)' }}>
-                        <th className="py-3 px-4 font-medium">{t('pkg.colPackage')}</th>
-                        <th className="py-3 px-3 font-medium">{t('pkg.colRepo')}</th>
-                        <th className="py-3 px-3 font-medium">{t('common.description')}</th>
-                        <th className="py-3 px-4 text-right font-medium">{t('pkg.install')}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {repoResults.map((r, i) => (
-                        <tr key={`${r.name}-${i}`} style={{ borderBottom: '1px solid var(--md-outline-variant)' }}>
-                          <td className="py-2.5 px-4 font-mono text-xs font-semibold">{r.name} {r.version && <span className="opacity-60">{r.version}</span>}</td>
-                          <td className="py-2.5 px-3"><StatusBadge tone="neutral">{r.repo}</StatusBadge></td>
-                          <td className="py-2.5 px-3 text-xs" style={{ color: 'var(--md-on-surface-variant)' }}>{r.description}</td>
-                          <td className="py-2.5 px-4 text-right">
-                            <button onClick={() => runAction('install', [r.name])} disabled={running} className="md-btn md-btn-tonal md-btn-sm py-1 text-xs">
-                              <Download className="w-3.5 h-3.5" />
-                              {t('pkg.install')}
-                            </button>
-                          </td>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-sm">
+                      <thead>
+                        <tr className="text-xs" style={{ backgroundColor: 'var(--md-surface-container-low)', borderBottom: '1px solid var(--md-outline-variant)', color: 'var(--md-on-surface-muted)' }}>
+                          <th className="py-3 px-4 font-medium">{t('pkg.colPackage')}</th>
+                          <th className="py-3 px-3 font-medium">{t('pkg.colRepo')}</th>
+                          <th className="py-3 px-3 font-medium">{t('common.description')}</th>
+                          <th className="py-3 px-4 text-right font-medium">{t('pkg.install')}</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {repoResults.map((r, i) => (
+                          <tr key={`${r.name}-${i}`} style={{ borderBottom: '1px solid var(--md-outline-variant)' }}>
+                            <td className="py-2.5 px-4 font-mono text-xs font-semibold">{r.name} {r.version && <span className="opacity-60">{r.version}</span>}</td>
+                            <td className="py-2.5 px-3"><StatusBadge tone="neutral">{r.repo}</StatusBadge></td>
+                            <td className="py-2.5 px-3 text-xs" style={{ color: 'var(--md-on-surface-variant)' }}>{r.description}</td>
+                            <td className="py-2.5 px-4 text-right">
+                              <button onClick={() => runAction('install', [r.name])} disabled={running} className="md-btn md-btn-tonal md-btn-sm py-1 text-xs">
+                                <Download className="w-3.5 h-3.5" />
+                                {t('pkg.install')}
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               )}
             </div>

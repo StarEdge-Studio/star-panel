@@ -43,49 +43,22 @@ jobs:
           retention-days: 1
 
   build-go:
-    name: Build (${{ matrix.goos }}/${{ matrix.arch_label }})
+    name: Build (linux/${{ matrix.arch_label }})
     needs: build-frontend
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - goos: linux
-            goarch: amd64
+          - goarch: amd64
             goarm: ''
             arch_label: amd64
-            ext: ''
-            archive: tar.gz
-          - goos: linux
-            goarch: arm64
+          - goarch: arm64
             goarm: ''
             arch_label: arm64
-            ext: ''
-            archive: tar.gz
-          - goos: linux
-            goarch: arm
+          - goarch: arm
             goarm: '7'
             arch_label: armv7
-            ext: ''
-            archive: tar.gz
-          - goos: darwin
-            goarch: amd64
-            goarm: ''
-            arch_label: amd64
-            ext: ''
-            archive: tar.gz
-          - goos: darwin
-            goarch: arm64
-            goarm: ''
-            arch_label: arm64
-            ext: ''
-            archive: tar.gz
-          - goos: windows
-            goarch: amd64
-            goarm: ''
-            arch_label: amd64
-            ext: '.exe'
-            archive: zip
 
     steps:
       - name: Checkout repository
@@ -103,11 +76,11 @@ jobs:
           go-version: '^1.24'
           cache: true
 
-      - name: Build & Package
+      - name: Build & Package Linux Binary
         shell: bash
         env:
           CGO_ENABLED: '0'
-          GOOS: ${{ matrix.goos }}
+          GOOS: linux
           GOARCH: ${{ matrix.goarch }}
           GOARM: ${{ matrix.goarm }}
         run: |
@@ -118,34 +91,25 @@ jobs:
           fi
           COMMIT="$(git rev-parse --short HEAD)"
           BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
-          BIN_NAME="star-panel${{ matrix.ext }}"
-          PKG_BASE="star-panel-${TAG}-${{ matrix.goos }}-${{ matrix.arch_label }}"
+          PKG_BASE="star-panel-${TAG}-linux-${{ matrix.arch_label }}"
 
           mkdir -p "release-stage/${PKG_BASE}" release-out
           go build \
             -trimpath \
             -ldflags="-s -w -X main.version=${TAG} -X main.commit=${COMMIT} -X main.buildDate=${BUILD_DATE}" \
-            -o "release-stage/${PKG_BASE}/${BIN_NAME}" \
+            -o "release-stage/${PKG_BASE}/star-panel" \
             ./cmd/star-panel
 
-          cp README.md "release-stage/${PKG_BASE}/"
-          if [ "${{ matrix.goos }}" != "windows" ]; then
-            cp install.sh "release-stage/${PKG_BASE}/"
-            chmod +x "release-stage/${PKG_BASE}/${BIN_NAME}" "release-stage/${PKG_BASE}/install.sh"
-          fi
+          cp README.md install.sh "release-stage/${PKG_BASE}/"
+          chmod +x "release-stage/${PKG_BASE}/star-panel" "release-stage/${PKG_BASE}/install.sh"
+          tar -C "release-stage/${PKG_BASE}" -czf "release-out/${PKG_BASE}.tar.gz" .
 
-          if [ "${{ matrix.archive }}" = "tar.gz" ]; then
-            tar -C "release-stage/${PKG_BASE}" -czf "release-out/${PKG_BASE}.tar.gz" .
-          else
-            (cd "release-stage/${PKG_BASE}" && zip -r "../../release-out/${PKG_BASE}.zip" .)
-          fi
-
-      - name: Upload release archive
+      - name: Upload Linux Build Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: dist-${{ matrix.goos }}-${{ matrix.arch_label }}
+          name: dist-linux-${{ matrix.arch_label }}
           path: release-out/*
-          retention-days: 1
+          retention-days: 30
 
   release:
     name: Publish GitHub Release
@@ -159,7 +123,7 @@ jobs:
       - name: Download all release archives
         uses: actions/download-artifact@v4
         with:
-          pattern: dist-*
+          pattern: dist-linux-*
           path: dist
           merge-multiple: true
 
@@ -168,6 +132,16 @@ jobs:
         run: |
           sha256sum star-panel-* > checksums.txt
           cat checksums.txt
+
+      - name: Upload combined release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: star-panel-release-${{ github.event.inputs.tag || github.ref_name }}
+          path: |
+            dist/star-panel-*
+            dist/checksums.txt
+            install.sh
+          retention-days: 30
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

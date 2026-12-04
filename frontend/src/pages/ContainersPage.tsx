@@ -496,7 +496,7 @@ export function ContainersPage({
           </label>
           <button onClick={() => setLogsText('')} className="md-btn md-btn-outlined md-btn-sm py-1 text-xs">{t('common.clear')}</button>
         </div>
-        <pre className="p-4 rounded-2xl text-xs font-mono leading-relaxed overflow-auto h-[72vh] m-0 whitespace-pre-wrap break-all" style={{ backgroundColor: '#131314', color: '#e8eaed' }}>
+        <pre className="p-3 sm:p-4 rounded-2xl text-xs font-mono leading-relaxed overflow-auto h-[65dvh] sm:h-[72vh] m-0 whitespace-pre-wrap break-all" style={{ backgroundColor: '#131314', color: '#e8eaed' }}>
           {logsText || t('cnt.waitingLogs')}
         </pre>
       </SideDrawer>
@@ -507,7 +507,7 @@ export function ContainersPage({
 
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title={t('cnt.runModalTitle')} subtitle={t('cnt.runModalSub')}>
         <form onSubmit={handleCreate} className="space-y-3.5">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium mb-1">{t('cnt.colRuntime')}</label>
               <select value={createForm.runtime} onChange={(e) => setCreateForm({ ...createForm, runtime: e.target.value })} className="md-select">
@@ -538,7 +538,7 @@ export function ContainersPage({
             <label className="block text-xs font-medium mb-1">{t('cnt.envVars')}</label>
             <textarea rows={2} value={createForm.envText} onChange={(e) => setCreateForm({ ...createForm, envText: e.target.value })} className="md-textarea font-mono" placeholder="TZ=Asia/Shanghai" />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium mb-1">{t('cnt.restartPolicy')}</label>
               <select value={createForm.restart_policy} onChange={(e) => setCreateForm({ ...createForm, restart_policy: e.target.value })} className="md-select">

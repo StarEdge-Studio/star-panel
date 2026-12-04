@@ -74,14 +74,14 @@ export function CommandPalette({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] p-4"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[8vh] sm:pt-[12vh] p-3 sm:p-4"
       style={{ backgroundColor: 'rgba(15, 23, 42, 0.42)', backdropFilter: 'blur(3px)' }}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
     >
       <div
-        className="animate-fade-in w-full max-w-xl rounded-3xl overflow-hidden"
+        className="animate-fade-in w-full max-w-xl rounded-2xl sm:rounded-3xl overflow-hidden"
         style={{
           backgroundColor: 'var(--md-surface)',
           border: '1px solid var(--md-outline-variant)',
@@ -89,7 +89,7 @@ export function CommandPalette({
         }}
       >
         <div
-          className="flex items-center gap-3 px-5 py-3.5"
+          className="flex items-center gap-3 px-4 sm:px-5 py-3 sm:py-3.5"
           style={{ borderBottom: '1px solid var(--md-outline-variant)' }}
         >
           <Search className="w-5 h-5 shrink-0" style={{ color: 'var(--md-on-surface-muted)' }} />
@@ -98,17 +98,17 @@ export function CommandPalette({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('layout.cmdPalettePlaceholder')}
-            className="flex-1 bg-transparent border-0 outline-none text-sm"
+            className="flex-1 min-w-0 bg-transparent border-0 outline-none text-base sm:text-sm"
             style={{ color: 'var(--md-on-surface)' }}
           />
           <kbd
-            className="text-[11px] px-2 py-0.5 rounded-md font-mono"
+            className="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded-md font-mono"
             style={{ backgroundColor: 'var(--md-surface-container)', color: 'var(--md-on-surface-muted)' }}
           >
             ESC
           </kbd>
         </div>
-        <div className="max-h-80 overflow-y-auto p-2">
+        <div className="max-h-[65dvh] sm:max-h-80 overflow-y-auto p-2">
           {filtered.length === 0 ? (
             <div className="py-10 text-center text-sm" style={{ color: 'var(--md-on-surface-muted)' }}>
               {t('layout.cmdPaletteEmpty')}

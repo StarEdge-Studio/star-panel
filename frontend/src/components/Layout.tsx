@@ -253,54 +253,107 @@ export function Layout({
   const user = status?.user
   const sudo = status?.sudo
   const initials = (user?.display_name || user?.username || 'A').slice(0, 2).toUpperCase()
+  const rawVersion = (status?.version || '').trim()
+  const versionLabel = rawVersion ? (/^\d/.test(rawVersion) ? `v${rawVersion}` : rawVersion) : ''
 
-  const renderNavContent = (onItemClick?: () => void) => (
-    <div className="flex flex-col h-full py-2 px-3 select-none overflow-y-auto">
-      {NAV_GROUPS.map((group) => (
-        <div key={group.labelKey} className="mb-2">
-          {!sidebarCollapsed && (
-            <div
-              className="px-3.5 pb-1 text-[10.5px] font-semibold uppercase tracking-wider"
-              style={{ color: 'var(--md-on-surface-muted)' }}
-            >
-              {t(group.labelKey)}
+  const renderNavContent = (onItemClick?: () => void, isMobileDrawer = false) => (
+    <div className="flex flex-col h-full py-2 px-3 select-none overflow-hidden">
+      <div className="flex-1 min-h-0 overflow-y-auto">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.labelKey} className="mb-2">
+            {(isMobileDrawer || !sidebarCollapsed) && (
+              <div
+                className="px-3.5 pb-1 text-[10.5px] font-semibold uppercase tracking-wider"
+                style={{ color: 'var(--md-on-surface-muted)' }}
+              >
+                {t(group.labelKey)}
+              </div>
+            )}
+            <div className="flex flex-col gap-0.5">
+              {group.items.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    onNavigate(item.id)
+                    onItemClick?.()
+                  }}
+                  title={!isMobileDrawer && sidebarCollapsed ? t(item.labelKey) : undefined}
+                  className={`md-nav-item ${page === item.id ? 'active' : ''} ${!isMobileDrawer && sidebarCollapsed ? 'justify-center px-0' : ''}`}
+                >
+                  <span className="shrink-0">{item.icon}</span>
+                  {(isMobileDrawer || !sidebarCollapsed) && <span className="truncate">{t(item.labelKey)}</span>}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Bottom-left version footer (and quick mobile utility controls in mobile drawer) */}
+      {(versionLabel || isMobileDrawer) && (
+        <div
+          className={`mt-2 pt-2.5 pb-1 shrink-0 flex items-center ${!isMobileDrawer && sidebarCollapsed ? 'justify-center px-1' : 'justify-between gap-2 px-3'}`}
+          style={{ borderTop: '1px solid var(--md-outline-variant)' }}
+          title={versionLabel ? `${status?.panel_title || 'Star Panel'} ${versionLabel}` : undefined}
+        >
+          {versionLabel ? (
+            <div className="flex items-center gap-1.5 min-w-0">
+              {!isMobileDrawer && !sidebarCollapsed && (
+                <span className="text-[11px] font-medium truncate" style={{ color: 'var(--md-on-surface-muted)' }}>
+                  {status?.panel_title || 'Star Panel'}
+                </span>
+              )}
+              <span
+                className="text-[11px] font-mono px-2 py-0.5 rounded-full truncate max-w-full"
+                style={{
+                  backgroundColor: 'var(--md-surface-container)',
+                  color: 'var(--md-on-surface-muted)',
+                }}
+              >
+                {versionLabel}
+              </span>
+            </div>
+          ) : (
+            <span />
+          )}
+
+          {isMobileDrawer && (
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                onClick={toggleLocale}
+                className="md-btn-icon px-2 text-xs font-semibold"
+                title={t('common.language')}
+              >
+                {locale === 'zh-CN' ? 'EN' : '中'}
+              </button>
+              <button
+                onClick={toggle}
+                className="md-btn-icon"
+                title={resolved === 'dark' ? t('common.switchLight') : t('common.switchDark')}
+              >
+                {resolved === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </button>
             </div>
           )}
-          <div className="flex flex-col gap-0.5">
-            {group.items.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => {
-                  onNavigate(item.id)
-                  onItemClick?.()
-                }}
-                title={sidebarCollapsed ? t(item.labelKey) : undefined}
-                className={`md-nav-item ${page === item.id ? 'active' : ''} ${sidebarCollapsed ? 'justify-center px-0' : ''}`}
-              >
-                <span className="shrink-0">{item.icon}</span>
-                {!sidebarCollapsed && <span className="truncate">{t(item.labelKey)}</span>}
-              </button>
-            ))}
-          </div>
         </div>
-      ))}
+      )}
     </div>
   )
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden" style={{ backgroundColor: 'var(--md-bg)' }}>
+    <div className="h-[100dvh] lg:h-screen w-screen flex flex-col overflow-hidden" style={{ backgroundColor: 'var(--md-bg)' }}>
       {/* Google Workspace / Cloud Top App Bar */}
       <header
-        className="h-16 shrink-0 flex items-center justify-between gap-3 px-3 sm:px-4 z-30"
+        className="h-14 sm:h-16 shrink-0 flex items-center justify-between gap-2 sm:gap-3 px-2.5 sm:px-4 z-30"
         style={{ backgroundColor: 'var(--md-bg)' }}
       >
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             onClick={() => {
               if (window.innerWidth < 1024) setMobileOpen((v) => !v)
               else setSidebarCollapsed((v) => !v)
             }}
-            className="md-btn-icon"
+            className="md-btn-icon shrink-0"
             aria-label={t('common.toggleNav')}
           >
             <Menu className="w-5 h-5" />
@@ -308,11 +361,11 @@ export function Layout({
 
           <button
             onClick={() => onNavigate('dashboard')}
-            className="flex items-center gap-2.5 bg-transparent border-0 cursor-pointer px-1.5 py-1 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            className="flex items-center gap-2 sm:gap-2.5 min-w-0 bg-transparent border-0 cursor-pointer px-1 sm:px-1.5 py-1 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
-            <BrandLogo size={30} />
-            <div className="text-left leading-tight">
-              <div className="font-display font-semibold text-[16px] tracking-tight" style={{ color: 'var(--md-on-surface)' }}>
+            <BrandLogo size={30} className="shrink-0" />
+            <div className="text-left leading-tight min-w-0">
+              <div className="font-display font-semibold text-[15px] sm:text-[16px] tracking-tight truncate" style={{ color: 'var(--md-on-surface)' }}>
                 {status?.panel_title || 'Star Panel'}
               </div>
             </div>
@@ -339,14 +392,14 @@ export function Layout({
         </button>
 
         {/* Right Utility Actions */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {/* Sudo Elevation Button */}
           {sudo?.available && (
             <button
               onClick={handleSudoButtonClick}
               disabled={sudoBusy}
               title={sudo.is_root ? t('sudo.rootTip') : sudo.active ? t('sudo.activeTip') : t('sudo.inactiveTip')}
-              className="md-btn md-btn-sm py-1.5 px-3 text-xs font-mono"
+              className="md-btn md-btn-sm py-1.5 px-2.5 sm:px-3 text-xs font-mono"
               style={
                 sudo.active
                   ? {
@@ -379,7 +432,7 @@ export function Layout({
 
           <button
             onClick={() => onNavigate('terminal')}
-            className="md-btn-icon"
+            className="md-btn-icon hidden sm:inline-flex"
             title={t('nav.terminal')}
           >
             <Terminal className="w-5 h-5" />
@@ -387,7 +440,7 @@ export function Layout({
 
           <button
             onClick={toggleLocale}
-            className="md-btn-icon px-2.5 text-xs font-semibold"
+            className="md-btn-icon hidden sm:inline-flex px-2.5 text-xs font-semibold"
             title={t('common.language')}
           >
             {locale === 'zh-CN' ? 'EN' : '中'}
@@ -395,7 +448,7 @@ export function Layout({
 
           <button
             onClick={toggle}
-            className="md-btn-icon"
+            className="md-btn-icon hidden sm:inline-flex"
             title={resolved === 'dark' ? t('common.switchLight') : t('common.switchDark')}
           >
             {resolved === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
@@ -513,20 +566,30 @@ export function Layout({
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <div className="flex-1 overflow-y-auto">{renderNavContent(() => setMobileOpen(false))}</div>
+              <div className="flex-1 min-h-0 overflow-hidden">{renderNavContent(() => setMobileOpen(false), true)}</div>
             </div>
           </div>
         )}
 
         {/* Rounded Google Workspace Inner Content Sheet */}
         <main
-          className="flex-1 min-w-0 overflow-y-auto lg:mr-3 lg:mb-3 lg:rounded-3xl"
+          className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden lg:mr-3 lg:mb-3 lg:rounded-3xl"
           style={{
             backgroundColor: 'var(--md-surface)',
             border: '1px solid var(--md-outline-variant)',
           }}
         >
-          <div className="max-w-[1440px] mx-auto p-4 sm:p-6 lg:p-7 h-full">{children}</div>
+          <div className="max-w-[1440px] mx-auto px-3.5 py-4 sm:p-6 lg:p-7 min-h-full lg:h-full flex flex-col">
+            <div className="flex-1 min-h-0">{children}</div>
+            {versionLabel && (
+              <div
+                className="lg:hidden mt-4 pt-2 pb-1 text-[11px] font-mono select-none"
+                style={{ color: 'var(--md-on-surface-muted)' }}
+              >
+                {status?.panel_title || 'Star Panel'} {versionLabel}
+              </div>
+            )}
+          </div>
         </main>
       </div>
 

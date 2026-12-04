@@ -23,6 +23,7 @@ export interface AuthStatus {
   authenticated: boolean
   setup_required: boolean
   panel_title: string
+  version?: string
   auto_sudo_on_enter: boolean
   sudo: SudoStatus | null
   allow_local_login: boolean

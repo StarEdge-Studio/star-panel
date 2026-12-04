@@ -5,7 +5,7 @@ import { api } from '../lib/api'
 import { useAuth } from '../contexts/AuthContext'
 import { useToast } from '../contexts/ToastContext'
 import { useI18n } from '../contexts/I18nContext'
-import { Modal } from '../components/Modal'
+import { Modal, SideDrawer } from '../components/Modal'
 
 let tabCounter = 1
 
@@ -24,11 +24,20 @@ export function TerminalPage({
   ])
   const [activeId, setActiveId] = useState<string>(tabs[0].id)
   const [fontSize, setFontSize] = useState(13.5)
-  const [showSnippets, setShowSnippets] = useState(true)
+  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1024)
+  const [showSnippets, setShowSnippets] = useState(() => typeof window === 'undefined' || window.innerWidth >= 1024)
   const [snippets, setSnippets] = useState<any[]>([])
   const [pendingCmd, setPendingCmd] = useState<{ id: number; text: string } | null>(null)
   const [newSnippetOpen, setNewSnippetOpen] = useState(false)
   const [snippetForm, setSnippetForm] = useState({ name: '', command: '', category: 'General', description: '' })
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1023px)')
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches)
+    setIsMobile(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
   const loadSnippets = async () => {
     try {
@@ -106,7 +115,7 @@ export function TerminalPage({
             {t('term.subtitle')}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center rounded-full px-1" style={{ backgroundColor: 'var(--md-surface-container)' }}>
             <button onClick={() => setFontSize((f) => Math.max(10, f - 1))} className="md-btn-icon p-1.5">
               <Minus className="w-3.5 h-3.5" />
@@ -137,7 +146,7 @@ export function TerminalPage({
         </div>
       </div>
 
-      <div className="flex-1 min-h-[480px] flex gap-3 overflow-hidden">
+      <div className="flex-1 min-h-[360px] sm:min-h-[480px] flex gap-3 overflow-hidden">
         <div className="flex-1 min-w-0 rounded-2xl overflow-hidden flex flex-col" style={{ border: '1px solid var(--md-outline-variant)', backgroundColor: '#131314' }}>
           <div className="flex items-center gap-1 px-2.5 pt-2 pb-1.5 overflow-x-auto" style={{ backgroundColor: '#1e1f20', borderBottom: '1px solid #2d2f31' }}>
             {tabs.map((item) => {
@@ -203,7 +212,7 @@ export function TerminalPage({
                       <button onClick={() => setPendingCmd({ id: Date.now(), text: s.command })} className="md-btn-icon p-1" style={{ color: 'var(--md-primary)' }} title={t('term.runInActive')}>
                         <Play className="w-3.5 h-3.5" />
                       </button>
-                      <button onClick={() => deleteSnippet(s.id)} className="md-btn-icon p-1 opacity-0 group-hover:opacity-100" style={{ color: 'var(--md-error)' }} title={t('common.delete')}>
+                      <button onClick={() => deleteSnippet(s.id)} className="md-btn-icon p-1 lg:opacity-0 lg:group-hover:opacity-100" style={{ color: 'var(--md-error)' }} title={t('common.delete')}>
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -217,6 +226,49 @@ export function TerminalPage({
           </div>
         )}
       </div>
+
+      {/* Mobile Snippets Drawer (strictly < 1024px so PC layout is untouched) */}
+      <SideDrawer open={isMobile && showSnippets} onClose={() => setShowSnippets(false)} title={t('term.quickSnippets')} width="max-w-sm">
+        <div className="space-y-3">
+          <div className="flex justify-end">
+            <button onClick={() => setNewSnippetOpen(true)} className="md-btn md-btn-tonal md-btn-sm py-1 px-2.5 text-xs">
+              <Plus className="w-3.5 h-3.5" />
+              {t('term.add')}
+            </button>
+          </div>
+          <div className="space-y-2">
+            {snippets.map((s) => (
+              <div key={s.id} className="p-3 rounded-xl" style={{ backgroundColor: 'var(--md-surface-container-low)', border: '1px solid var(--md-outline-variant)' }}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold truncate">{s.name}</div>
+                    {s.description && <div className="text-[11px] truncate mt-0.5" style={{ color: 'var(--md-on-surface-muted)' }}>{s.description}</div>}
+                  </div>
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    <button
+                      onClick={() => {
+                        setPendingCmd({ id: Date.now(), text: s.command })
+                        setShowSnippets(false)
+                      }}
+                      className="md-btn-icon p-1"
+                      style={{ color: 'var(--md-primary)' }}
+                      title={t('term.runInActive')}
+                    >
+                      <Play className="w-3.5 h-3.5" />
+                    </button>
+                    <button onClick={() => deleteSnippet(s.id)} className="md-btn-icon p-1" style={{ color: 'var(--md-error)' }} title={t('common.delete')}>
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+                <code className="block mt-2 text-[11px] font-mono px-2 py-1 rounded-lg truncate" style={{ backgroundColor: 'var(--md-surface)', color: 'var(--md-on-surface-variant)' }}>
+                  {s.command}
+                </code>
+              </div>
+            ))}
+          </div>
+        </div>
+      </SideDrawer>
 
       <Modal open={newSnippetOpen} onClose={() => setNewSnippetOpen(false)} title={t('term.addModalTitle')} maxWidth="max-w-md">
         <form onSubmit={createSnippet} className="space-y-3.5">

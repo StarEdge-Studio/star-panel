@@ -85,9 +85,9 @@ export function LogsPage() {
               e.preventDefault()
               load()
             }}
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 w-full sm:w-auto"
           >
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('logs.searchAudit')} className="md-input py-1.5 text-xs w-60" />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('logs.searchAudit')} className="md-input py-1.5 text-xs flex-1 sm:flex-none sm:w-60" />
             <button type="submit" className="md-btn md-btn-tonal md-btn-sm">{t('common.search')}</button>
           </form>
         ) : (
@@ -96,9 +96,9 @@ export function LogsPage() {
               e.preventDefault()
               load()
             }}
-            className="flex items-center gap-2"
+            className="flex flex-wrap items-center gap-2 w-full sm:w-auto"
           >
-            <input value={unitFilter} onChange={(e) => setUnitFilter(e.target.value)} placeholder={t('logs.unitPlaceholder')} className="md-input py-1.5 text-xs w-48 font-mono" />
+            <input value={unitFilter} onChange={(e) => setUnitFilter(e.target.value)} placeholder={t('logs.unitPlaceholder')} className="md-input py-1.5 text-xs flex-1 sm:flex-none sm:w-48 font-mono" />
             <select value={priority} onChange={(e) => setPriority(e.target.value)} className="md-select py-1.5 text-xs w-32">
               <option value="">{t('logs.allLevels')}</option>
               <option value="err">Error+</option>

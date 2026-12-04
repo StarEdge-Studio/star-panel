@@ -50,7 +50,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="fixed bottom-5 left-5 z-[9999] flex flex-col gap-2 max-w-md pointer-events-none"
+            className="fixed bottom-3 left-3 right-3 sm:right-auto sm:bottom-5 sm:left-5 z-[9999] flex flex-col gap-2 sm:max-w-md pointer-events-none"
             style={{ zIndex: 9999 }}
           >
             {items.map((item) => (

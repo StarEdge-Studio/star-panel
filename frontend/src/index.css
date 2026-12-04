@@ -315,3 +315,19 @@ h1, h2, h3, .font-display {
 .animate-fade-in {
   animation: fadeIn 180ms ease-out;
 }
+
+/* Mobile-only ergonomics (strictly < 640px; zero impact on PC layout) */
+@media (max-width: 639px) {
+  .md-btn, .md-btn-icon, .md-nav-item {
+    touch-action: manipulation;
+  }
+
+  /* Prevent iOS Safari auto-zoom on form focus */
+  .md-input, .md-select, .md-textarea {
+    font-size: 16px;
+  }
+
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+}

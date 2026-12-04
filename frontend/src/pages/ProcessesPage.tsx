@@ -107,12 +107,13 @@ export function ProcessesPage() {
               e.preventDefault()
               load()
             }}
+            className="w-full sm:w-auto"
           >
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={tab === 'processes' ? t('proc.searchProc') : t('proc.searchPort')}
-              className="md-input py-1.5 text-xs w-52"
+              className="md-input py-1.5 text-xs w-full sm:w-52"
             />
           </form>
         </div>

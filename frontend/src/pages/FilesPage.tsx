@@ -361,12 +361,38 @@ export function FilesPage({ onOpenTerminalInDir }: { onOpenTerminalInDir: (cwd: 
             borderWidth: dragging ? '2px' : '1px',
           }}
         >
+          {/* Mobile Quick Bookmarks Strip (hidden on md+ PC) */}
+          {bookmarks.length > 0 && (
+            <div
+              className="flex md:hidden items-center gap-1.5 px-3 py-2 overflow-x-auto"
+              style={{ borderBottom: '1px solid var(--md-outline-variant)' }}
+            >
+              {bookmarks.map((bm) => (
+                <button
+                  key={bm.id}
+                  onClick={() => loadDir(bm.path)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap border-0 cursor-pointer shrink-0"
+                  style={{
+                    backgroundColor: currentPath === bm.path ? 'var(--md-nav-active-bg)' : 'var(--md-surface-container)',
+                    color: currentPath === bm.path ? 'var(--md-nav-active-fg)' : 'var(--md-on-surface-variant)',
+                  }}
+                >
+                  <Bookmark className="w-3 h-3 shrink-0" />
+                  <span>{bm.name}</span>
+                </button>
+              ))}
+              <button onClick={pinCurrentDir} className="md-btn-icon p-1 shrink-0" title={t('files.pinCurrent')}>
+                <Star className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
           {/* Path & Filter Bar */}
           <div
-            className="flex flex-wrap items-center gap-2 px-4 py-3"
+            className="flex flex-wrap items-center gap-2 px-3 sm:px-4 py-2.5 sm:py-3"
             style={{ borderBottom: '1px solid var(--md-outline-variant)', backgroundColor: 'var(--md-surface-container-low)' }}
           >
-            <button onClick={() => parentPath && loadDir(parentPath)} disabled={!parentPath} className="md-btn-icon" title={t('files.parentDir')}>
+            <button onClick={() => parentPath && loadDir(parentPath)} disabled={!parentPath} className="md-btn-icon shrink-0" title={t('files.parentDir')}>
               <ArrowUp className="w-4 h-4" />
             </button>
 
@@ -375,13 +401,13 @@ export function FilesPage({ onOpenTerminalInDir }: { onOpenTerminalInDir: (cwd: 
                 e.preventDefault()
                 loadDir(pathInput)
               }}
-              className="flex-1 min-w-[200px]"
+              className="flex-1 min-w-0 sm:min-w-[200px]"
             >
               <input value={pathInput} onChange={(e) => setPathInput(e.target.value)} className="md-input py-1.5 text-xs font-mono" placeholder="/path/to/directory" />
             </form>
 
-            <div className="flex items-center gap-1.5">
-              <div className="relative">
+            <div className="flex items-center gap-1.5 w-full sm:w-auto">
+              <div className="relative flex-1 sm:flex-none">
                 <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'var(--md-on-surface-muted)' }} />
                 <input
                   value={filter}
@@ -391,13 +417,13 @@ export function FilesPage({ onOpenTerminalInDir }: { onOpenTerminalInDir: (cwd: 
                   }}
                   onKeyDown={(e) => e.key === 'Enter' && handleDeepSearch()}
                   placeholder={t('files.filterPlaceholder')}
-                  className="md-input py-1.5 pl-9 pr-3 text-xs w-52"
+                  className="md-input py-1.5 pl-9 pr-3 text-xs w-full sm:w-52"
                 />
               </div>
-              <button onClick={() => setShowHidden((v) => !v)} className="md-btn-icon" title={showHidden ? t('files.hideDotfiles') : t('files.showDotfiles')}>
+              <button onClick={() => setShowHidden((v) => !v)} className="md-btn-icon shrink-0" title={showHidden ? t('files.hideDotfiles') : t('files.showDotfiles')}>
                 {showHidden ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
               </button>
-              <button onClick={() => loadDir(currentPath)} className="md-btn-icon" title={t('common.refresh')}>
+              <button onClick={() => loadDir(currentPath)} className="md-btn-icon shrink-0" title={t('common.refresh')}>
                 <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
               </button>
             </div>

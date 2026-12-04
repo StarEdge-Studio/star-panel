@@ -213,9 +213,9 @@ export function SystemdPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('sysd.searchPlaceholder')} className="md-input py-1.5 text-xs w-56" />
-          <button onClick={loadUnits} className="md-btn-icon" title={t('common.refresh')}>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('sysd.searchPlaceholder')} className="md-input py-1.5 text-xs flex-1 sm:flex-none sm:w-56" />
+          <button onClick={loadUnits} className="md-btn-icon shrink-0" title={t('common.refresh')}>
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>

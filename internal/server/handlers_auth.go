@@ -82,6 +82,7 @@ func (s *Server) handleAuthStatus(w http.ResponseWriter, r *http.Request) {
 		"authenticated":      user != nil,
 		"setup_required":     setupRequired,
 		"panel_title":        strSetting(cfg["panel_title"], "Star Panel"),
+		"version":            s.Version,
 		"auto_sudo_on_enter": boolSetting(cfg["auto_sudo_on_enter"], false),
 		"sudo":               sudoInfo,
 		"allow_local_login":  boolSetting(cfg["allow_local_login"], true) || !oidcEnabled,

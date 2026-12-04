@@ -59,9 +59,12 @@ export function LoginPage() {
     }
   }
 
+  const rawVersion = (status?.version || '').trim()
+  const versionLabel = rawVersion ? (/^\d/.test(rawVersion) ? `v${rawVersion}` : rawVersion) : ''
+
   return (
     <div
-      className="min-h-screen w-full flex flex-col items-center justify-center p-4 relative"
+      className="min-h-[100dvh] sm:min-h-screen w-full flex flex-col items-center justify-center p-3.5 sm:p-4 relative"
       style={{ backgroundColor: 'var(--md-bg)' }}
     >
       <div className="fixed top-4 right-4 flex items-center gap-1">
@@ -75,7 +78,7 @@ export function LoginPage() {
 
       {/* Authentic Google Sign-In M3 Surface Card */}
       <div
-        className="animate-fade-in w-full max-w-[440px] rounded-[28px] p-8 sm:p-10"
+        className="animate-fade-in w-full max-w-[440px] rounded-[24px] sm:rounded-[28px] p-6 sm:p-10"
         style={{
           backgroundColor: 'var(--md-surface)',
           border: '1px solid var(--md-outline-variant)',
@@ -214,6 +217,15 @@ export function LoginPage() {
           </form>
         )}
       </div>
+
+      {versionLabel && (
+        <div
+          className="fixed bottom-3 left-4 text-[11px] font-mono select-none"
+          style={{ color: 'var(--md-on-surface-muted)' }}
+        >
+          {versionLabel}
+        </div>
+      )}
     </div>
   )
 }

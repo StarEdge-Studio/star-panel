@@ -44,4 +44,4 @@ CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o star-panel ./cmd/star-panel
 go test -v ./...
 ```
 
-推送形如 `v1.0.0` 的 Git Tag 即可触发 [`.github/workflows/release.yml`](.github/workflows/release.yml) 自动构建前端与多平台 Go 二进制（`linux/amd64`、`linux/arm64`、`linux/armv7`、`darwin/amd64`、`darwin/arm64`、`windows/amd64`）并生成 `checksums.txt` 发布 GitHub Release。
+推送形如 `v1.0.0` 的 Git Tag 即可触发 [`.github/workflows/release.yml`](.github/workflows/release.yml) 自动构建前端与 Linux 多架构 Go 二进制（`linux/amd64`、`linux/arm64`、`linux/armv7`），上传构建产物并生成 `checksums.txt` 发布 GitHub Release；向主分支推送代码也会触发 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) 执行测试并上传 Linux 构建产物。
